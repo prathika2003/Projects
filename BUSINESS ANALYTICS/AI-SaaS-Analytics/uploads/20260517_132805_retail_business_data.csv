@@ -1,0 +1,13 @@
+Date,Product,Category,Region,Quantity,UnitPrice,Revenue,Cost
+2025-01-01,Shoes,Footwear,North,15,500,7500,4000
+2025-01-10,Bag,Accessories,South,8,900,7200,4500
+2025-01-18,Watch,Accessories,East,5,1500,7500,5000
+2025-02-05,Shoes,Footwear,West,20,500,10000,6000
+2025-02-14,Bag,Accessories,North,10,900,9000,5500
+2025-03-03,Watch,Accessories,South,6,1500,9000,6000
+2025-03-20,Shoes,Footwear,East,18,500,9000,5000
+2025-04-01,Bag,Accessories,West,9,900,8100,4800
+2025-04-17,Watch,Accessories,North,7,1500,10500,6500
+2025-05-05,Shoes,Footwear,South,22,500,11000,6500
+2025-05-25,Bag,Accessories,East,11,900,9900,6000
+2025-06-02,Watch,Accessories,West,8,1500,12000,7000

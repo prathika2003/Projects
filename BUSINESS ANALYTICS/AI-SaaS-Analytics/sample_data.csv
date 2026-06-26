@@ -1,0 +1,11 @@
+Date,Product,Region,Revenue,Quantity
+2024-01-01,Standard Plan,North,1200,10
+2024-01-05,Enterprise Plan,South,5000,1
+2024-01-10,Standard Plan,East,1500,12
+2024-02-01,Professional Plan,West,2200,20
+2024-02-15,Enterprise Plan,North,5000,1
+2024-03-01,Standard Plan,South,1800,15
+2024-03-10,Professional Plan,North,2500,22
+2024-03-20,Enterprise Plan,East,5000,1
+2024-04-01,Professional Plan,West,2800,25
+2024-04-15,Standard Plan,North,2000,18

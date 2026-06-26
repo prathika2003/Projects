@@ -1,0 +1,269 @@
+{% extends 'base.html' %}
+{% block title %}Report: {{ dataset.file_name }} - AnalyticsAI{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <header style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2.5rem;">
+        <div>
+            <nav style="font-size: 0.8125rem; margin-bottom: 0.5rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.5rem;">
+                <a href="{{ url_for('dashboard') }}" style="color: var(--text); text-decoration: none;">Dashboard</a>
+                <i class="fas fa-chevron-right" style="font-size: 0.5rem;"></i>
+                <span>Report Analysis</span>
+            </nav>
+            <h1 style="font-size: 1.5rem; letter-spacing: -0.02em; margin-bottom: 0.5rem;">{{ dataset.file_name }}</h1>
+            <div style="display: flex; gap: 1rem; font-size: 0.875rem; color: var(--text-muted);">
+                <span>Industry: {{ dataset.industry }}</span>
+                <span>Date: {{ dataset.upload_date.strftime('%B %d, %Y') }}</span>
+            </div>
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+            <a href="{{ url_for('download_pdf', dataset_id=dataset.id) }}" class="btn btn-outline" style="font-size: 0.8125rem;">
+                Download PDF
+            </a>
+            <button class="btn btn-outline" onclick="window.print()" style="font-size: 0.8125rem;">
+                Print Report
+            </button>
+        </div>
+    </header>
+
+    <!-- KPI Section -->
+    <div class="kpi-grid">
+        <div class="card glass kpi-card">
+            <span class="kpi-label">Total Revenue</span>
+            <div class="kpi-value">${{ "{:,.2f}".format(dataset.total_revenue) }}</div>
+            <div class="kpi-trend {% if dataset.growth_rate >= 0 %}trend-up{% else %}trend-down{% endif %}">
+                <i class="fas {% if dataset.growth_rate >= 0 %}fa-arrow-up{% else %}fa-arrow-down{% endif %}" style="font-size: 0.6rem;"></i> 
+                {{ dataset.growth_rate }}% MoM
+            </div>
+        </div>
+        <div class="card glass kpi-card">
+            <span class="kpi-label">Total Orders</span>
+            <div class="kpi-value">{{ dataset.total_orders }}</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">Volume processed</div>
+        </div>
+        <div class="card glass kpi-card">
+            <span class="kpi-label">Avg Order Value</span>
+            <div class="kpi-value">${{ "{:,.2f}".format(dataset.avg_order_value) }}</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">Revenue efficiency</div>
+        </div>
+        <div class="card glass kpi-card">
+            <span class="kpi-label">Top Performer</span>
+            <div class="kpi-value" style="font-size: 1.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ dataset.top_product }}">
+                {{ dataset.top_product }}
+            </div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">Highest revenue driver</div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
+        <div class="card glass" style="grid-column: span 2;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h3 style="font-size: 0.875rem; font-weight: 500;">Revenue Performance</h3>
+                <span class="badge">Monthly</span>
+            </div>
+            <div style="height: 300px;">
+                <canvas id="trendsChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
+        <div class="card glass">
+            <h3 style="font-size: 0.875rem; font-weight: 500; margin-bottom: 1.5rem;">Regional Split</h3>
+            <div style="height: 250px;">
+                <canvas id="regionChart"></canvas>
+            </div>
+        </div>
+        <div class="card glass">
+            <h3 style="font-size: 0.875rem; font-weight: 500; margin-bottom: 1.5rem;">Product Performance</h3>
+            <div style="height: 250px;">
+                <canvas id="productsChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Insights Section -->
+    <div class="card glass ai-insights" style="margin-bottom: 4rem;">
+        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem;">
+            <div style="width: 32px; height: 32px; background: #EFF6FF; color: var(--primary); border-radius: 6px; display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-sparkles" style="font-size: 0.875rem;"></i>
+            </div>
+            <div>
+                <h2 style="font-size: 1rem;">AI Strategic Analysis</h2>
+                <p style="font-size: 0.75rem; color: var(--text-muted);">Generated by Llama 3</p>
+            </div>
+        </div>
+        <div class="insights-content">
+            {% if report %}
+                {% set insights_html = report.generated_insights.replace('### ', '<h4>').replace('\n', '<br>') %}
+                {{ insights_html|safe }}
+            {% else %}
+                <p>Analyzing your data... please wait.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- AI Chat Widget -->
+<div class="chat-widget" id="chatWidget">
+    <div class="chat-header">
+        <div style="display: flex; align-items: center; gap: 0.5rem; flex: 1;">
+            <div style="width: 8px; height: 8px; background: var(--success); border-radius: 50%;"></div>
+            <span>AI Assistant</span>
+        </div>
+        <i class="fas fa-chevron-down" style="cursor: pointer; color: var(--text-muted);" onclick="toggleChat()"></i>
+    </div>
+    <div id="chatContent">
+        <div class="chat-messages" id="chatMessages">
+            <div class="message message-ai">
+                How can I help you analyze the "{{ dataset.file_name }}" dataset today?
+            </div>
+        </div>
+        <div class="chat-input">
+            <input type="text" id="chatInput" placeholder="Type a question..." class="form-control" onkeypress="if(event.key === 'Enter') sendMessage()" style="border-radius: 0.25rem;">
+            <button onclick="sendMessage()" class="btn btn-primary" style="padding: 0 1rem;">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const summary = {{ summary|tojson }};
+    
+    Chart.defaults.font.family = "'Inter', sans-serif";
+    Chart.defaults.color = '#64748B'; // text-muted
+    Chart.defaults.scale.grid.color = '#E2E8F0'; // border
+
+    const trendsCtx = document.getElementById('trendsChart').getContext('2d');
+    new Chart(trendsCtx, {
+        type: 'line',
+        data: {
+            labels: Object.keys(summary.monthly_trends),
+            datasets: [{
+                label: 'Revenue',
+                data: Object.values(summary.monthly_trends),
+                borderColor: '#2563EB', // primary
+                borderWidth: 2,
+                tension: 0.2,
+                pointBackgroundColor: '#FFFFFF',
+                pointBorderColor: '#2563EB',
+                pointBorderWidth: 2,
+                pointRadius: 4,
+                fill: true,
+                backgroundColor: 'rgba(37, 99, 235, 0.05)'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, grid: { borderDash: [4, 4] } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    const regionCtx = document.getElementById('regionChart');
+    if (Object.keys(summary.regional_data || {}).length === 0) {
+        regionCtx.parentElement.innerHTML = '<div style="display:flex; height:100%; align-items:center; justify-content:center; color:var(--text-muted); font-size: 0.875rem;">No data available</div>';
+    } else {
+        new Chart(regionCtx.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(summary.regional_data),
+                datasets: [{
+                    data: Object.values(summary.regional_data),
+                    backgroundColor: ['#2563EB', '#60A5FA', '#93C5FD', '#BFDBFE', '#DBEAFE'],
+                    borderWidth: 1,
+                    borderColor: '#FFFFFF'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                plugins: { legend: { position: 'right' } }
+            }
+        });
+    }
+
+    const productsCtx = document.getElementById('productsChart');
+    if (Object.keys(summary.product_performance || {}).length === 0) {
+        productsCtx.parentElement.innerHTML = '<div style="display:flex; height:100%; align-items:center; justify-content:center; color:var(--text-muted); font-size: 0.875rem;">No data available</div>';
+    } else {
+        new Chart(productsCtx.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: Object.keys(summary.product_performance),
+                datasets: [{
+                    data: Object.values(summary.product_performance),
+                    backgroundColor: '#2563EB',
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { grid: { borderDash: [4, 4] } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    }
+
+    async function sendMessage() {
+        const input = document.getElementById('chatInput');
+        const text = input.value.trim();
+        if (!text) return;
+
+        appendMessage('user', text);
+        input.value = '';
+
+        try {
+            const response = await fetch(`/chat/{{ dataset.id }}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ question: text })
+            });
+            const data = await response.json();
+            appendMessage('ai', data.response);
+        } catch (err) {
+            appendMessage('ai', 'Error connecting to AI service.');
+        }
+    }
+
+    function appendMessage(role, text) {
+        const msgs = document.getElementById('chatMessages');
+        const div = document.createElement('div');
+        div.className = `message message-${role}`;
+        div.innerText = text;
+        msgs.appendChild(div);
+        msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    function toggleChat() {
+        const content = document.getElementById('chatContent');
+        const icon = document.querySelector('.chat-header i:last-child');
+        if (content.style.display === 'none') {
+            content.style.display = 'flex';
+            content.style.flexDirection = 'column';
+            icon.className = 'fas fa-chevron-down';
+        } else {
+            content.style.display = 'none';
+            icon.className = 'fas fa-chevron-up';
+        }
+    }
+</script>
+<style>
+    @media print {
+        .sidebar, .chat-widget, .btn, nav { display: none !important; }
+        .main-content { margin-left: 0 !important; padding: 0 !important; }
+        .card { border: 1px solid #ddd !important; box-shadow: none !important; }
+    }
+</style>
+{% endblock %}
