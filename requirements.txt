@@ -1,0 +1,33 @@
+# CivicSense AI — Application Dependencies
+# Master of Computer Applications (MCA) Final-Year Project
+
+# Web Framework & Security
+Flask==3.0.3
+Werkzeug==3.0.3
+
+# Data Ingestion, Processing & Numerical Computing
+pandas==2.2.2
+numpy==1.26.4
+python-dateutil==2.9.0.post0
+
+# Machine Learning & Serialization
+scikit-learn==1.5.0
+joblib==1.4.2
+scipy==1.14.1
+
+# Optional Visualization & Utilities
+matplotlib==3.9.0
+seaborn==0.13.2
+python-dotenv==1.0.1
+
+# Automated Testing
+pytest==8.2.2
+
+# Standard Library Modules (Pre-bundled with Python 3.10+; no pip install required):
+# - sqlite3: Embedded relational database engine
+# - secrets: Cryptographically secure random token generation for CSRF
+# - hashlib / hmac: Cryptographic hashing verification
+# - urllib.request: Standard HTTP client for optional Groq API communication
+# - uuid: Unique upload filename generation
+# - re: Regular expression validation for officer emails
+# - unittest: Standard automated test runner
